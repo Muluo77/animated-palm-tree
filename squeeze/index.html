@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Squeeze — 在浏览器里本地压缩图片，支持批量处理、格式转换、尺寸调整与前后对比，文件不会上传。">
+  <meta name="theme-color" content="#090b12">
+  <title>Squeeze · 浏览器里的图片压缩工具</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236d4aff'/%3E%3Cpath d='M9 12h14M9 20h14' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <defs>
+          <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7c5cff"/>
+            <stop offset="1" stop-color="#39d0ff"/>
+          </linearGradient>
+        </defs>
+        <rect width="34" height="34" rx="10" fill="url(#brand-gradient)"/>
+        <path d="M10 13h14M10 21h14M13 10l-4 3 4 3M21 18l4 3-4 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">Squeeze</span>
+    </div>
+    <span class="pill"><span class="pill-dot"></span>100% 本地运行</span>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero">
+      <p class="eyebrow">Local-first image compression</p>
+      <h1>图片更小，<span class="grad">隐私更好。</span></h1>
+      <p class="lede">把 PNG、JPEG、WebP 拖进来，几秒内得到更轻的结果。转换格式、调整尺寸、前后对比，全部在浏览器本地完成——文件不会上传到任何服务器。</p>
+      <ul class="chips" aria-label="特性">
+        <li>批量处理</li>
+        <li>前后对比</li>
+        <li>格式转换</li>
+        <li>零上传</li>
+      </ul>
+    </section>
+
+    <section class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖入图片">
+      <div class="dropzone-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5"/>
+          <path d="M5 15v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+        </svg>
+      </div>
+      <p class="dropzone-title">拖拽图片到这里，或<span class="link-like">点击选择</span></p>
+      <p class="dropzone-sub">支持 PNG、JPEG、WebP、AVIF、GIF · 单张不超过 50 MB</p>
+    </section>
+    <input class="visually-hidden" id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" multiple>
+
+    <section class="controls" aria-label="压缩设置">
+      <div class="control-group">
+        <span class="control-label">输出格式</span>
+        <div class="segmented" role="group" aria-label="输出格式">
+          <button type="button" class="seg-btn" data-format="webp" aria-pressed="true">WebP</button>
+          <button type="button" class="seg-btn" data-format="jpeg" aria-pressed="false">JPEG</button>
+          <button type="button" class="seg-btn" data-format="png" aria-pressed="false">PNG</button>
+        </div>
+        <p class="hint" id="formatHint">WebP 通常体积最小，现代浏览器均支持。</p>
+      </div>
+
+      <div class="control-group" id="qualityGroup">
+        <div class="quality-row">
+          <label class="control-label" for="quality">压缩质量</label>
+          <output class="quality-value" id="qualityValue" for="quality">80%</output>
+        </div>
+        <input type="range" id="quality" min="30" max="95" step="1" value="80">
+        <p class="hint" id="qualityHint">质量越低体积越小，照片建议 75% 以上。</p>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="maxEdge">最大边长</label>
+        <select id="maxEdge">
+          <option value="0" selected>保持原尺寸</option>
+          <option value="2560">2560 px</option>
+          <option value="1920">1920 px</option>
+          <option value="1280">1280 px</option>
+          <option value="1024">1024 px</option>
+          <option value="640">640 px</option>
+        </select>
+        <p class="hint">只缩小、不放大，保持宽高比。</p>
+      </div>
+    </section>
+
+    <section class="queue" id="queueSection" aria-label="处理结果" hidden>
+      <div class="queue-head">
+        <div>
+          <h2 class="queue-title">处理结果</h2>
+          <p class="summary" id="summary" aria-live="polite"></p>
+        </div>
+        <div class="queue-actions">
+          <button type="button" class="btn" id="downloadAll" disabled>下载全部</button>
+          <button type="button" class="btn btn--quiet" id="clearAll">清空</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Squeeze · 所有压缩都在你的浏览器里完成，图片不会离开这台设备。</p>
+    <p>Canvas 2D · 无后端 · 无追踪</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

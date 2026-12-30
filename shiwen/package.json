@@ -1,0 +1,14 @@
+{
+  "name": "shiwen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first RAG notebook: ask questions over your notes and get cited answers.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test tests/"
+  }
+}

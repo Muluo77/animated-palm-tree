@@ -1,0 +1,14 @@
+{
+  "name": "tuiqiao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An AI writing studio that rewrites, diffs and reviews drafts without inventing facts.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test tests/"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "samples": [
+    {
+      "file": "rag-notes.md",
+      "title": "RAG 实践笔记",
+      "kind": "md"
+    },
+    {
+      "file": "product-review.md",
+      "title": "产品评审准备",
+      "kind": "md"
+    },
+    {
+      "file": "reading-notes.md",
+      "title": "卡片笔记写作法",
+      "kind": "md"
+    }
+  ]
+}

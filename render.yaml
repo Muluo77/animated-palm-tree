@@ -1,0 +1,34 @@
+# One GitHub repo -> three Render services.
+# If Render says a name is already taken, change the name below (or rename the
+# service in the dashboard) and upload/commit this file again.
+services:
+  - type: web
+    name: squeeze-image-portfolio
+    runtime: static
+    buildCommand: "true"
+    staticPublishPath: squeeze
+
+  - type: web
+    name: shiwen-rag-portfolio
+    runtime: node
+    plan: free
+    rootDir: shiwen
+    buildCommand: npm install
+    startCommand: node server/server.mjs
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      # Intentionally no LLM_API_KEY here. Visitors use local mode or their own
+      # key. Do not put a shared key in a public demo without auth/rate limits.
+
+  - type: web
+    name: tuiqiao-writing-portfolio
+    runtime: node
+    plan: free
+    rootDir: tuiqiao
+    buildCommand: npm install
+    startCommand: node server/server.mjs
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      # Intentionally no LLM_API_KEY here. See the note above.

@@ -1,0 +1,11 @@
+{
+  "name": "squeeze",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first image compressor that runs entirely in the browser.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/"
+  }
+}

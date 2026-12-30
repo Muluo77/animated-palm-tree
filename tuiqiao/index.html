@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="推敲 — 把草稿磨成文章。AI 改写、文字级改动对比、本地写作体检与审阅意见。">
+  <meta name="theme-color" content="#f3f1ec">
+  <title>推敲 · 把草稿磨成文章</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%23b23a26'/%3E%3Ctext x='17' y='24' text-anchor='middle' font-family='serif' font-size='19' fill='%23fff'%3E%E6%8E%A8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#draft">跳到原稿</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="seal" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="#b23a26"/>
+        <text x="17" y="24" text-anchor="middle" font-family="Georgia, 'Songti SC', SimSun, serif" font-size="19" font-weight="700" fill="#fff">推</text>
+      </svg>
+      <div class="brand-copy">
+        <h1 class="brand-name">推敲</h1>
+        <span class="brand-sub">A writing studio</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="mode-chip" id="modeChip" aria-haspopup="dialog" aria-controls="settingsDialog">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span id="modeLabel" aria-live="polite">本地体检</span>
+      </button>
+      <button type="button" class="icon-btn" id="openSettings" aria-label="设置" title="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.09 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="command-bar" aria-label="改写设置">
+      <div class="command-fields">
+        <div class="field-group">
+          <span class="field-label">目标</span>
+          <div class="segmented" role="group" aria-label="改写目标">
+            <button type="button" class="seg-btn" data-goal="polish" aria-pressed="false">润色</button>
+            <button type="button" class="seg-btn" data-goal="tighten" aria-pressed="true">精简</button>
+            <button type="button" class="seg-btn" data-goal="expand" aria-pressed="false">扩写</button>
+          </div>
+        </div>
+
+        <div class="field-group field-group--tone">
+          <label class="field-label" for="tone">语气</label>
+          <select id="tone">
+            <option value="专业" selected>专业</option>
+            <option value="友好">友好</option>
+            <option value="坚定">坚定</option>
+            <option value="克制">克制</option>
+          </select>
+        </div>
+
+        <div class="field-group field-group--audience">
+          <label class="field-label" for="audience">读者</label>
+          <input id="audience" type="text" maxlength="120" value="公司内部同事" placeholder="如：公司内部同事">
+        </div>
+
+        <div class="field-group field-group--instruction">
+          <label class="field-label" for="instruction">补充要求</label>
+          <input id="instruction" type="text" maxlength="400" placeholder="如：保留周五内测这个时间点，不超过 200 字">
+        </div>
+      </div>
+
+      <div class="command-actions">
+        <button type="button" class="btn" id="reviewBtn" title="从结构、表达和语气角度审阅原稿">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+            <circle cx="12" cy="12" r="2.6"/>
+          </svg>
+          <span id="reviewLabel">审阅意见</span>
+        </button>
+        <button type="button" class="btn btn--primary" id="rewriteBtn" title="Ctrl / ⌘ + Enter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/>
+            <path d="M14 7l3 3"/>
+          </svg>
+          <span id="rewriteLabel">开始推敲</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="写作工作台">
+      <section class="pane pane--draft">
+        <header class="pane-head">
+          <div class="pane-title-group">
+            <h2 class="pane-title">原稿</h2>
+            <span class="pane-sub">自动保存到本机</span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="text-btn" id="loadSample">载入示例</button>
+            <button type="button" class="text-btn" id="clearDraft">清空</button>
+          </div>
+        </header>
+        <textarea id="draft" class="draft-input" maxlength="6000" spellcheck="false" placeholder="把草稿粘贴到这里……"></textarea>
+        <footer class="draft-info">
+          <dl class="metrics" id="metrics">
+            <div class="metric"><dt>字符</dt><dd id="statChars">0</dd></div>
+            <div class="metric"><dt>句子</dt><dd id="statSentences">0</dd></div>
+            <div class="metric"><dt>平均句长</dt><dd id="statAvg">0</dd></div>
+            <div class="metric"><dt>段落</dt><dd id="statParagraphs">0</dd></div>
+          </dl>
+          <section class="check" aria-labelledby="checkTitle">
+            <div class="check-head">
+              <h3 id="checkTitle">本地体检</h3>
+              <span class="check-count" id="checkCount">等待输入</span>
+            </div>
+            <ul class="check-list" id="checkList"></ul>
+          </section>
+        </footer>
+      </section>
+
+      <section class="pane pane--result">
+        <header class="pane-head">
+          <div class="tabs" role="tablist" aria-label="结果视图">
+            <button type="button" class="tab" id="tab-rewrite" role="tab" data-tab="rewrite" aria-selected="true" aria-controls="resultBody">改稿</button>
+            <button type="button" class="tab" id="tab-review" role="tab" data-tab="review" aria-selected="false" aria-controls="resultBody">审阅意见</button>
+          </div>
+          <div class="pane-actions result-actions">
+            <label class="toggle" id="diffToggle" title="标出增删改动">
+              <input type="checkbox" id="showDiff" checked>
+              <span>标出改动</span>
+            </label>
+            <button type="button" class="icon-btn" id="copyResult" aria-label="复制结果" title="复制结果" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="downloadResult" aria-label="下载结果" title="下载结果" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
+                <path d="M5 19h14"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="stale-note" id="staleNote" hidden>原稿或设置已修改，下面是上一次的结果。</div>
+        <div class="result-body" id="resultBody" role="tabpanel" aria-live="polite"></div>
+        <footer class="result-foot">
+          <span id="resultHint">Ctrl / ⌘ + Enter 开始推敲</span>
+          <span id="resultMeta"></span>
+        </footer>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">AI settings</p>
+          <h2 id="settingsTitle">接入模型</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeSettings" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="dialog-text">不填 Key 也可以使用原稿下方的本地写作体检。填入 DeepSeek API Key 后，可以调用模型进行改稿和审阅；Key 只保存在这个浏览器里。</p>
+
+      <div class="field">
+        <label for="apiKeyInput">DeepSeek API Key</label>
+        <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+        <p class="field-error" id="keyError" hidden></p>
+        <p class="field-hint">Key 只保存在当前浏览器的 localStorage，并通过本地服务转发。不要提交到代码仓库，也不要在截图里露出。</p>
+      </div>
+
+      <div class="dialog-status" id="serverKeyNote"></div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--small btn--danger" id="clearKey" hidden>清除浏览器 Key</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancelSettings">取消</button>
+        <button type="button" class="btn btn--primary" id="saveKey">保存并启用</button>
+      </div>
+      <p class="dialog-foot">模型：<span id="providerLabel">DeepSeek · deepseek-chat</span> · 也支持服务端配置 <code>LLM_API_KEY</code></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
