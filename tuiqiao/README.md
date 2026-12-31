@@ -97,7 +97,7 @@ LLM_API_KEY=sk-... npm start
 npm test
 ```
 
-仓库包含 16 个自动化测试，覆盖：
+仓库包含 22 个自动化测试，覆盖：
 
 - 中英文句子切分、段落切分
 - 字符数、句数、平均句长、长句、长段落
@@ -108,6 +108,8 @@ npm test
 - 改写 / 审阅两种 Prompt 的构造
 - 模型调用、代码围栏清理、上游错误映射
 - 服务端参数校验、浏览器 Key 与服务端 Key 两条路径
+- Vercel `/api` 函数的状态接口、输入校验与浏览器 Key 路径
+- Cloudflare Pages `onRequestGet` / `onRequestPost` 函数的状态接口、输入校验与浏览器 Key 路径
 
 开发时还用真实 Chrome 做了端到端验证，覆盖：无 Key 时的设置引导、保存 Key、改写加载态、文字级 diff、关闭改动标记、审阅意见、草稿修改后的过期提示、设置修改后的过期提示、恢复示例、刷新后草稿与选项持久化、清除 Key、浅色 / 深色主题。控制台没有报错。端到端验证用本地测试桩代替真实模型，仓库里的自动化测试不依赖网络。
 
@@ -121,11 +123,19 @@ tuiqiao/
 │   ├── app.js          # 状态、事件、请求、渲染
 │   ├── writing.js      # 文本分析、本地体检、LCS diff
 │   └── markdown.js     # 安全的 Markdown 渲染
+├── functions/          # Cloudflare Pages Functions
+│   └── api/
+│       ├── status.js   # /api/status
+│       └── generate.js # /api/generate
+├── api/                # Vercel Functions
+│   ├── status.js       # /api/status
+│   └── generate.js     # /api/generate
 ├── server/
-│   ├── app.mjs         # 静态服务 + /api/status + /api/generate
+│   ├── app.mjs         # 本地 Node 静态服务 + API
 │   ├── chat.mjs        # Prompt 构造与模型调用
+│   ├── validation.mjs  # 本地服务与 Vercel 函数共享的请求校验
 │   └── server.mjs      # 启动入口
-├── tests/              # writing / markdown / server 测试
+├── tests/              # writing / markdown / server / Vercel / Cloudflare 函数测试
 ├── docs/               # README 截图
 ├── package.json
 └── README.md
@@ -183,7 +193,21 @@ tuiqiao/
 
 ## 部署
 
-AI 模式需要 Node 服务转发请求，因此应部署到支持 Node 的平台（Render、Railway、Fly.io 等），使用 `node server/server.mjs` 启动，在服务端配置 `LLM_API_KEY`，`HOST` 设为 `0.0.0.0`。
+### Cloudflare Pages（推荐）
+
+项目已经包含 Cloudflare Pages Functions 入口：`functions/api/status.js` 和 `functions/api/generate.js`。在 Cloudflare Pages 里用 Git 集成连接仓库，把 **Root Directory (advanced) > Path** 设为 `tuiqiao`，Framework preset 选 `None`，**Build command** 填 `exit 0`，**Build output directory** 填 `/`（若控制台不接受，填 `.`）。不需要环境变量。
+
+Cloudflare Pages 免费套餐不需要信用卡；`functions` 目录必须随项目一起上传到 GitHub，并且要用 Git 集成部署（Dashboard 的 Direct Upload 不支持 Functions）。完整步骤见根目录的 [DEPLOY-CLOUDFLARE.md](../DEPLOY-CLOUDFLARE.md)。
+
+### Vercel
+
+项目已经包含 Vercel Functions 入口：`api/status.js` 和 `api/generate.js`。将仓库导入 Vercel 时，把 **Root Directory** 设为 `tuiqiao`，Framework Preset 选 **Other**，不需要额外构建命令或环境变量。访客可以用本地体检模式，也可以在自己的浏览器里填写自己的 DeepSeek Key。
+
+Vercel Hobby 免费计划通常不需要绑定银行卡，但新账号可能触发手机验证；根目录的 [DEPLOY-VERCEL.md](../DEPLOY-VERCEL.md) 有完整步骤。
+
+### 自托管 Node 服务
+
+仍然可以运行本地 Node 服务：`node server/server.mjs`。在服务端配置 `LLM_API_KEY`（可选），平台要求时把 `HOST` 设为 `0.0.0.0`。Render、Railway、Fly.io 等平台也可以使用，但 Render 目前可能要求绑定支付方式。
 
 纯静态托管只能使用本地体检模式，`/api/status` 和 `/api/generate` 不可用。
 
